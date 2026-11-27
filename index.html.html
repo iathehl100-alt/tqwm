@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>التقويم</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f1e3;--surface:#fffaf0;--ink:#2a2418;--muted:#8a7d62;--gold:#a67c1f;--gold2:#d4a940;--line:#e4d8b8;--shadow:0 20px 50px rgba(120,90,20,.15);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0d14;--surface:#12151f;--ink:#f1e8d0;--muted:#8f8870;--gold:#d4a940;--gold2:#f3d97e;--line:#262b3a;--shadow:0 20px 60px rgba(0,0,0,.6);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0d14;--surface:#12151f;--ink:#f1e8d0;--muted:#8f8870;--gold:#d4a940;--gold2:#f3d97e;--line:#262b3a;--shadow:0 20px 60px rgba(0,0,0,.6);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 500px at 80% -10%,color-mix(in srgb,var(--gold) 18%,transparent),transparent),var(--bg);color:var(--ink);font-family:Tajawal,system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:1000px;margin:0 auto;padding:24px 16px 110px}
+header{text-align:center;position:relative;margin-bottom:22px}
+h1{font-family:Amiri,serif;font-size:clamp(34px,8vw,68px);margin:0;background:linear-gradient(90deg,var(--gold),var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:1px;padding:0 48px;line-height:1.35}
+.orn{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--gold);margin-top:2px}
+.orn i{width:70px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.orn i:last-child{transform:scaleX(-1)}
+.orn b{width:9px;height:9px;transform:rotate(45deg);border:1.5px solid var(--gold)}
+#theme{position:absolute;top:0;inset-inline-end:0;background:none;border:1px solid var(--line);color:var(--gold);width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer}
+.view{display:none}
+.view.on{display:block}
+.grid{display:grid;grid-template-columns:1.7fr 1fr;gap:18px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:20px;position:relative}
+.card::before{content:"";position:absolute;inset:6px;border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);border-radius:17px;pointer-events:none}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.ttl{text-align:center;flex:1}
+.ttl h2{font-family:Amiri,serif;font-size:clamp(24px,5vw,34px);margin:0;color:var(--gold)}
+.ttl p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.tools{display:flex;gap:8px;justify-content:center;margin-bottom:14px;flex-wrap:wrap}
+.seg{display:flex;border:1px solid var(--line);border-radius:30px;overflow:hidden}
+.seg button,.today{border:0;background:none;color:var(--muted);padding:8px 20px;font:500 14px Tajawal,sans-serif;cursor:pointer}
+.seg button.on{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1405;font-weight:700}
+.today{border:1px solid var(--gold);border-radius:30px;color:var(--gold)}
+.dow,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dow div{text-align:center;color:var(--gold);font-size:12px;padding:6px 0;font-weight:700}
+.days button{aspect-ratio:1/1.05;border:1px solid transparent;background:color-mix(in srgb,var(--line) 30%,transparent);border-radius:14px;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:.2s;font-family:Tajawal,sans-serif;padding:0}
+.days button:hover{border-color:var(--gold);transform:translateY(-2px)}
+.days b{font-size:clamp(16px,3.6vw,24px);font-weight:700}
+.days small{font-size:clamp(9px,2vw,12px);color:var(--muted)}
+.days .fri b{color:var(--gold)}
+.days .tod{border-color:var(--gold2)}
+.days .sel{background:linear-gradient(135deg,var(--gold),var(--gold2));border-color:transparent}
+.days .sel b,.days .sel small{color:#1a1405}
+.days .e{visibility:hidden}
+section.card{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.hint{text-align:center;color:var(--muted);font-size:12px;margin:14px 0 0}
+.hero{text-align:center}
+.clock{font-size:34px;font-weight:700;color:var(--gold);letter-spacing:1px;font-variant-numeric:tabular-nums}
+.wd{font-family:Amiri,serif;font-size:30px;margin:10px 0 2px}
+.big{font-size:18px;margin:6px 0}
+.big span{display:block;color:var(--muted);font-size:12px}
+.rel{display:inline-block;margin:10px 0;padding:4px 16px;border:1px solid var(--gold);border-radius:30px;color:var(--gold);font-size:13px}
+hr{border:0;height:1px;background:var(--line);margin:16px 0}
+label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}
+input[type=date]{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font:500 15px Tajawal,sans-serif;color-scheme:inherit}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
+/* شاشات الصرف */
+.pv .card{margin-bottom:16px}
+.pv .lbl{color:var(--muted);font-size:13px}
+.pv .wd{font-size:38px;margin:6px 0 0;color:var(--gold)}
+.pv .bn{font-size:22px;font-weight:700;margin:4px 0}
+.pv .bh{color:var(--muted);font-size:15px}
+.pv h3{font-family:Amiri,serif;color:var(--gold);font-size:22px;margin:0 0 6px}
+.prow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 2px;color:var(--ink);font:500 15px Tajawal,sans-serif;cursor:pointer;text-align:start}
+.prow:last-child{border-bottom:0}
+.prow small{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:2px}
+.prow .rl{color:var(--gold);font-size:12px;white-space:nowrap}
+.rule{margin:0;line-height:1.9;font-size:14px}
+.tdy{color:var(--muted);font-size:13px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line);line-height:1.7}
+.cd{display:flex;gap:8px;justify-content:center;margin:14px 0 6px}
+.cd div{min-width:60px;padding:8px 6px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.cd b{display:block;font-size:24px;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1.2}
+.cd small{color:var(--muted);font-size:11px}
+.cd.now{font-size:18px;color:var(--gold);font-weight:700;padding:10px 0}
+.near{margin-top:18px;text-align:center}
+.near .lbl{color:var(--muted);font-size:13px}
+.near .nm{font-family:Amiri,serif;font-size:26px;color:var(--gold);margin:4px 0}
+.near .bn{font-size:16px;font-weight:700}
+/* شريط التنقل السفلي */
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--surface);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));z-index:20;box-shadow:0 -8px 24px rgba(0,0,0,.08)}
+.tabs button{flex:1;min-width:0;background:none;border:0;color:var(--muted);font:500 11px Tajawal,sans-serif;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;cursor:pointer;border-radius:12px}
+.tabs button span{font-size:21px;line-height:1;filter:grayscale(1);opacity:.65}
+.tabs button.on{color:var(--gold);font-weight:700;background:color-mix(in srgb,var(--gold) 12%,transparent)}
+.tabs button.on span{filter:none;opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<button id="theme" aria-label="تبديل المظهر">◐</button>
+<h1 id="h1">التقويم</h1>
+<div class="orn"><i></i><b></b><i></i></div>
+</header>
+
+<div class="view on" id="v-cal">
+<div class="grid">
+<section class="card">
+<div class="bar">
+<div class="ttl"><h2 id="t1"></h2><p id="t2"></p></div>
+</div>
+<div class="tools">
+<div class="seg"><button id="mg" class="on">ميلادي</button><button id="mh">هجري</button></div>
+<button class="today" id="td">اليوم</button>
+</div>
+<div class="dow" id="dow"></div>
+<div class="days" id="days"></div>
+<p class="hint">اسحب يمينًا أو يسارًا للتنقل بين الأشهر</p>
+</section>
+<aside class="card hero">
+<div class="clock" id="clk"></div>
+<div class="wd" id="wd"></div>
+<div class="big" id="dg"></div>
+<div class="big" id="dh"></div>
+<div class="rel" id="rel"></div>
+<hr>
+<label for="jump">انتقل إلى تاريخ ميلادي لمعرفة ما يقابله بالهجري</label>
+<input type="date" id="jump">
+</aside>
+</div>
+</div>
+
+<div id="pv" class="pv"></div>
+
+<footer>جميع الحقوق محفوظة للمهندس عبدالعزيز الحربي © ٢٠٢٦</footer>
+</div>
+<nav class="tabs" id="tabs"></nav>
+
+<script>
+const W=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const n=x=>Number(x).toLocaleString('ar-EG',{useGrouping:false});
+const G=Array.from({length:12},(_,i)=>n(i+1));
+const H=G;
+const fm=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'});
+const hj=d=>{const p={};fm.formatToParts(d).forEach(x=>p[x.type]=+x.value);return{y:p.year,m:p.month,d:p.day}};
+const mk=(y,m,d)=>new Date(y,m,d,12);
+const add=(d,k)=>mk(d.getFullYear(),d.getMonth(),d.getDate()+k);
+const same=(a,b)=>a.toDateString()===b.toDateString();
+const $=id=>document.getElementById(id);
+let mode='g',today=new Date(),cur=today,sel=today;
+today.setHours(12);
+$('dow').innerHTML=W.map(w=>`<div>${w.slice(0,3)==='الأ'||w.slice(0,3)==='الا'?w:w.slice(0,5)}</div>`).join('');
+function start(){
+ if(mode==='g')return mk(cur.getFullYear(),cur.getMonth(),1);
+ let d=cur;while(hj(d).d!==1)d=add(d,-1);return d;
+}
+function list(){
+ const s=start(),a=[];let d=s;
+ if(mode==='g'){while(d.getMonth()===s.getMonth()){a.push(d);d=add(d,1)}}
+ else{do{a.push(d);d=add(d,1)}while(hj(d).d!==1)}
+ return a;
+}
+const hl=h=>`${H[h.m-1]} / ${n(h.y)} هـ`;
+function render(){
+ const a=list(),f=a[0],l=a[a.length-1];
+ const g1=`${G[f.getMonth()]} / ${n(f.getFullYear())} م`;
+ const gr=f.getMonth()===l.getMonth()?g1:`${G[f.getMonth()]} – ${G[l.getMonth()]} / ${n(l.getFullYear())} م`;
+ const h1=hj(f),h2=hj(l);
+ const hr=h1.m===h2.m?hl(h1):`${H[h1.m-1]} – ${H[h2.m-1]} / ${n(h2.y)} هـ`;
+ $('t1').textContent=mode==='g'?g1:hl(h1);
+ $('t2').textContent=mode==='g'?'الشهر الهجري: '+hr:'الشهر الميلادي: '+gr;
+ let h='';for(let i=0;i<f.getDay();i++)h+='<button class="e" tabindex="-1"></button>';
+ a.forEach((d,i)=>{
+  const hd=hj(d).d,gd=d.getDate();
+  const c=[d.getDay()===5?'fri':'',same(d,today)?'tod':'',same(d,sel)?'sel':''].join(' ');
+  h+=`<button class="${c}" data-i="${i}"><b>${n(mode==='g'?gd:hd)}</b><small>${n(mode==='g'?hd:gd)}</small></button>`;
+ });
+ $('days').innerHTML=h;
+ $('days').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{sel=a[b.dataset.i];render()});
+ detail();
+}
+function detail(){
+ const h=hj(sel);
+ $('wd').textContent=W[sel.getDay()];
+ $('dg').innerHTML=`${n(sel.getDate())} / ${G[sel.getMonth()]} / ${n(sel.getFullYear())} م<span>التاريخ الميلادي</span>`;
+ $('dh').innerHTML=`${n(h.d)} / ${H[h.m-1]} / ${n(h.y)} هـ<span>التاريخ الهجري</span>`;
+ const k=Math.round((sel-today)/864e5);
+ $('rel').textContent=relK(k);
+ const p=x=>String(x).padStart(2,'0');
+ $('jump').value=`${sel.getFullYear()}-${p(sel.getMonth()+1)}-${p(sel.getDate())}`;
+}
+function move(k){
+ if(mode==='g')cur=mk(cur.getFullYear(),cur.getMonth()+k,1);
+ else if(k>0){let d=add(start(),28);while(hj(d).d!==1)d=add(d,1);cur=d}
+ else cur=add(start(),-1);
+ render();
+ $('days').animate([{opacity:0,transform:`translateX(${k>0?-30:30}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'});
+}
+let sx=0,sy=0,sw=0;
+const sc=document.querySelector('section.card');
+sc.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});
+sc.addEventListener('pointerup',e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){sw=Date.now();move(dx>0?1:-1)}});
+sc.addEventListener('click',e=>{if(Date.now()-sw<400){e.stopPropagation();e.preventDefault()}},true);
+$('td').onclick=()=>{cur=sel=today;render()};
+$('mg').onclick=()=>{mode='g';$('mg').classList.add('on');$('mh').classList.remove('on');render()};
+$('mh').onclick=()=>{mode='h';$('mh').classList.add('on');$('mg').classList.remove('on');render()};
+$('jump').onchange=e=>{const v=e.target.value.split('-').map(Number);if(v.length===3&&v[0]){sel=cur=mk(v[0],v[1]-1,v[2]);render()}};
+$('theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=d?'light':'dark'};
+const tick=()=>$('clk').textContent=new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+tick();setInterval(tick,1000);
+
+/* ===== مواعيد الصرف (كل بند في شاشة مستقلة) ===== */
+const TABS=[
+ {id:'cal',l:'التقويم',i:'📅',h:'التقويم'},
+ {id:'sal',l:'الرواتب',i:'💼',h:'الرواتب الحكومية'},
+ {id:'pen',l:'التقاعد',i:'🧓',h:'رواتب المتقاعدين'},
+ {id:'cit',l:'المواطن',i:'👤',h:'حساب المواطن'},
+ {id:'dam',l:'الضمان',i:'🛡️',h:'الضمان الاجتماعي'},
+ {id:'sak',l:'السكني',i:'🏠',h:'الدعم السكني'}
+];
+const T={
+ sal:{day:27,sh:'fs',ovr:{'2026-5':24},rule:'تُصرف يوم ٢٧ من كل شهر ميلادي. إذا وافق الجمعة تُقدَّم للخميس، وإذا وافق السبت تُؤخَّر للأحد.'},
+ pen:{day:1,sh:'bk',rule:'تُصرف يوم ١ من كل شهر ميلادي. إذا وافق الجمعة أو السبت تُقدَّم لآخر يوم عمل قبلها (الخميس).'},
+ cit:{day:10,sh:'fs',rule:'يُودَع يوم ١٠ من كل شهر ميلادي. إذا وافق الجمعة يُقدَّم للخميس، وإذا وافق السبت يُؤخَّر للأحد.'},
+ dam:{day:1,sh:'bk',rule:'يُودَع يوم ١ من كل شهر ميلادي. إذا وافق الجمعة أو السبت يُقدَّم للخميس.'},
+ sak:{day:24,sh:'fw',rule:'يُودَع يوم ٢٤ من كل شهر ميلادي. إذا وافق الجمعة أو السبت يُؤخَّر للأحد التالي (مثل يوليو ٢٠٢٦: أُودع الأحد ٢٦).'}
+};
+function payDate(k,y,m){
+ const t=T[k],o=t.ovr&&t.ovr[y+'-'+(m+1)];
+ if(o)return mk(y,m,o);
+ let d=mk(y,m,t.day);const w=d.getDay();
+ if(t.sh==='fs'){if(w===5)d=add(d,-1);else if(w===6)d=add(d,1)}
+ else if(t.sh==='bk'){if(w===5)d=add(d,-1);else if(w===6)d=add(d,-2)}
+ else{if(w===5)d=add(d,2);else if(w===6)d=add(d,1)}
+ return d;
+}
+function relK(k){
+ if(k===0)return 'اليوم';
+ if(k===-1)return 'أمس';
+ if(k===1)return 'متبقي يوم واحد';
+ if(k===2)return 'متبقي يومان';
+ if(k>2)return 'متبقي '+(k<=10?n(k)+' أيام':n(k)+' يومًا');
+ return 'قبل '+n(-k)+' يومًا';
+}
+const relTxt=d=>relK(Math.round((d-today)/864e5));
+function todayLine(){const t=new Date(),h=hj(t);return `اليوم · ${W[t.getDay()]} ${n(t.getDate())} / ${G[t.getMonth()]} / ${n(t.getFullYear())} م · ${n(h.d)} / ${H[h.m-1]} / ${n(h.y)} هـ`}
+function cdHTML(d){return `<div class="cd" data-t="${new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()}"></div>`}
+function tickCd(){
+ const now=Date.now();
+ document.querySelectorAll('.cd').forEach(el=>{
+  const s=Math.floor((+el.dataset.t-now)/1000);
+  if(s<=0){el.className='cd now';el.textContent='اليوم موعد النزول';return}
+  el.className='cd';
+  const p=[['يوم',Math.floor(s/86400)],['ساعة',Math.floor(s%86400/3600)],['دقيقة',Math.floor(s%3600/60)],['ثانية',s%60]];
+  el.innerHTML=p.map(([l,v])=>`<div><b>${n(v)}</b><small>${l}</small></div>`).join('');
+ });
+}
+function renderNear(){
+ const L=TABS.filter(t=>t.id!=='cal').map(t=>({t,x:upcoming(t.id,1)[0]}));
+ L.sort((a,b)=>a.x.d-b.x.d);
+ const d=L[0].x.d,names=L.filter(o=>same(o.x.d,d)).map(o=>o.t.h).join(' + '),h=hj(d);
+ $('near').innerHTML=`<div class="tdy">${todayLine()}</div><div class="lbl">أقرب موعد نزول</div><div class="nm">${names}</div><div class="bn">${W[d.getDay()]} ${n(d.getDate())} / ${G[d.getMonth()]} / ${n(d.getFullYear())} م · ${n(h.d)} / ${H[h.m-1]} / ${n(h.y)} هـ</div>${cdHTML(d)}<div class="rel">${relTxt(d)}</div>`;
+ tickCd();
+}
+function upcoming(k,cnt){
+ const out=[];let t=today.getFullYear()*12+today.getMonth()-1;
+ while(out.length<cnt){const y=Math.floor(t/12),m=t%12,d=payDate(k,y,m);if(Math.round((d-today)/864e5)>=0)out.push({d,y,m});t++}
+ return out;
+}
+const dateLine=d=>{const h=hj(d);return `${W[d.getDay()]} ${n(d.getDate())} / ${G[d.getMonth()]} · ${n(h.d)} / ${H[h.m-1]} / ${n(h.y)} هـ`};
+function renderPay(k){
+ const L=upcoming(k,12),x=L[0],h=hj(x.d);
+ $('v-'+k).innerHTML=
+ `<div class="card hero"><div class="tdy">${todayLine()}</div><div class="lbl">الموعد القادم</div><div class="wd">${W[x.d.getDay()]}</div><div class="bn">${n(x.d.getDate())} / ${G[x.d.getMonth()]} / ${n(x.d.getFullYear())} م</div><div class="bh">${n(h.d)} / ${H[h.m-1]} / ${n(h.y)} هـ</div>${cdHTML(x.d)}<div class="rel">${relTxt(x.d)}</div></div>`+
+ `<div class="card"><h3>الدفعات القادمة</h3>${L.slice(1).map(p=>`<button class="prow" data-t="${p.d.getTime()}"><span>شهر ${G[p.m]} / ${n(p.y)}<small>${dateLine(p.d)}</small></span><span class="rl">${relTxt(p.d)}</span></button>`).join('')}</div>`+
+ `<div class="card"><h3>قاعدة الصرف</h3><p class="rule">${T[k].rule}</p><p class="hint">قد يتغير الموعد في الأعياد والإجازات الرسمية بإعلان من الجهة المختصة.</p></div>`;
+ $('v-'+k).querySelectorAll('.prow').forEach(b=>b.onclick=()=>{cur=sel=new Date(+b.dataset.t);render();show('cal')});
+}
+$('pv').innerHTML=TABS.filter(t=>t.id!=='cal').map(t=>`<div class="view" id="v-${t.id}"></div>`).join('');
+$('tabs').innerHTML=TABS.map(t=>`<button data-id="${t.id}"><span>${t.i}</span>${t.l}</button>`).join('');
+function show(id){
+ if(!TABS.some(t=>t.id===id))id='cal';
+ TABS.forEach(t=>$('v-'+t.id).classList.toggle('on',t.id===id));
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+ $('h1').textContent=TABS.find(t=>t.id===id).h;
+ if(id!=='cal'){renderPay(id);tickCd()}
+ window.scrollTo(0,0);
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{try{location.hash=b.dataset.id}catch(e){}show(b.dataset.id)});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+render();
+$('v-cal').insertAdjacentHTML('beforeend','<div class="card near" id="near"></div>');
+renderNear();
+setInterval(tickCd,1000);
+setInterval(renderNear,60000);
+show(location.hash.slice(1)||'cal');
+</script>
+</body>
+</html>
